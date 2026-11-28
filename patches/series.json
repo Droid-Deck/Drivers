@@ -170,5 +170,13 @@
       "linux"
     ],
     "summary": "Back exported compressed and linear colour images with display buffers from the DroidDeck compositor when its allocator socket is present, so their frames can go on a display layer without a copy"
+  },
+  {
+    "file": "tu/0003-tu-release-oversized-cs-bos-on-reset.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Release a command stream's kept BO on reset when it is far larger than what was recorded, so command buffers an app recycles stop growing toward the largest stream they ever held (Counter-Strike 2 gained about 150 MiB a minute)"
   }
 ]
