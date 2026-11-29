@@ -3,9 +3,9 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 mesa=$(cd "$1" && pwd)
 ndk="${ANDROID_NDK_HOME:?set ANDROID_NDK_HOME to an Android NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin"
-# Minimum Android the binary itself needs (NDK target). 28 = Android 9: below API 29 the NDK uses
-# emulated TLS (Android 9's linker has no ELF TLS), and below 30 bionic has no C11 <threads.h>, so
-# Mesa builds its own. Features still follow -Dplatform-sdk-version below (android9_compat.py
+# Minimum Android the binary itself needs (NDK target). 28 = Android 9: below API 30 bionic has no
+# C11 <threads.h>, so Mesa builds its own, and -femulated-tls (in flags below) avoids ELF TLS, which
+# Android 9's linker can't resolve. Features still follow -Dplatform-sdk-version (android9_compat.py
 # covers the one newer NDK call), so newer Android keeps every code path it had.
 api=28
 work="$root/work/android"
@@ -42,7 +42,7 @@ c_ld = '$ndk/ld.lld'
 cpp_ld = '$ndk/ld.lld'
 INI
 
-flags="-D__ANDROID__ -Wno-error -Wno-deprecated-declarations -Wno-incompatible-pointer-types-discards-qualifiers -Wno-incompatible-pointer-types"
+flags="-D__ANDROID__ -femulated-tls -Wno-error -Wno-deprecated-declarations -Wno-incompatible-pointer-types-discards-qualifiers -Wno-incompatible-pointer-types"
 CFLAGS="$flags" CXXFLAGS="$flags" meson setup "$work/build" "$work/mesa" \
   --cross-file "$work/cross.ini" --native-file "$work/native.ini" --prefix "$work/install" \
   -Dbuildtype=release -Dstrip=true -Dplatforms=android -Dplatform-sdk-version=36 -Dandroid-stub=true \
