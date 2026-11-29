@@ -92,6 +92,13 @@
     "summary": "Android stub and warning adjustments for the NDK clang cross build"
   },
   {
+    "file": "scripts/android9_compat.py",
+    "targets": [
+      "android"
+    ],
+    "summary": "Look AHardwareBuffer_isSupported (API 29) up at run time so the driver loads on Android 9"
+  },
+  {
     "file": "scripts/linux_kgsl_wsi.py",
     "targets": [
       "linux"

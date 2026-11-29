@@ -3,7 +3,11 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 mesa=$(cd "$1" && pwd)
 ndk="${ANDROID_NDK_HOME:?set ANDROID_NDK_HOME to an Android NDK}/toolchains/llvm/prebuilt/linux-x86_64/bin"
-api=34
+# Minimum Android the binary itself needs (NDK target). 28 = Android 9: below API 29 the NDK uses
+# emulated TLS (Android 9's linker has no ELF TLS), and below 30 bionic has no C11 <threads.h>, so
+# Mesa builds its own. Features still follow -Dplatform-sdk-version below (android9_compat.py
+# covers the one newer NDK call), so newer Android keeps every code path it had.
+api=28
 work="$root/work/android"
 out="$root/out/android"
 rm -rf "$work" "$out"
