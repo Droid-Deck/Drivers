@@ -167,8 +167,9 @@
   {
     "file": "scripts/linux_gralloc_exports.py",
     "targets": [
+      "android",
       "linux"
     ],
-    "summary": "Back exported compressed and linear colour images with display buffers from the DroidDeck compositor when its allocator socket is present, so their frames can go on a display layer without a copy"
+    "summary": "Back exported compressed and linear colour images with display buffers from the DroidDeck compositor when its allocator socket is present, so their frames can go on a display layer without a copy, except inside the compositor itself"
   }
 ]
