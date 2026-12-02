@@ -31,6 +31,14 @@
     "summary": "No category-4 repeat on A845 / A850, whose repeated SFU results otherwise turn DXVK and Unity 2D output grayscale (by misakayuuki)"
   },
   {
+    "file": "scripts/apply_a850_tex_query_half.py",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "getsize / getinfo / getlod with a 16-bit destination on A850, as the proprietary driver emits them; the 32-bit forms return garbage there and break textureSize, texelFetch and textureQueryLod"
+  },
+  {
     "file": "scripts/apply_a7xx_gen1_quirks.py",
     "targets": [
       "android",
