@@ -92,6 +92,7 @@ build and the release notes.
 | `scripts/fix_a8xx_dev_info.py` | ✓ | ✓ |
 | `scripts/apply_a8xx_gpus.py` | ✓ | ✓ |
 | `scripts/apply_a8xx_cat4_rpt.py` | ✓ | ✓ |
+| `scripts/apply_a850_tex_query_half.py` | ✓ | ✓ |
 | `scripts/apply_a7xx_gen1_quirks.py` | ✓ | ✓ |
 | `scripts/add_aimapper_gralloc.py` + `aimapper/u_gralloc_aimapper.c` | ✓ | |
 | `scripts/add_ubwc_swapchain_usage.py` | ✓ | |
@@ -114,7 +115,8 @@ workflow applies the whole set to the current Mesa main on every push.
 
 The RedMagic UBWC swapchain and IMapper5 gralloc work is by [Leb-Sun](https://github.com/Leb-Sun). The A8XX resolve, hysteresis and LRZ color-mask
 register patches are adapted from [Vauzi-17/710](https://github.com/Vauzi-17/710). The A845 / A850 category-4
-repeat workaround is by [misakayuuki](https://github.com/misakayuuki). The SSBO offset wrap and render pass chain
+repeat workaround is by [misakayuuki](https://github.com/misakayuuki). The A850 texture query fix (16-bit getsize / getinfo / getlod destinations) is by
+[DeadmanDog](https://github.com/DeadmanDog). The SSBO offset wrap and render pass chain
 flush fixes are by [K11MCH1](https://github.com/K11MCH1). The A8XX buffer descriptor size fix by
 [airidosas252](https://github.com/airidosas252) is now in Mesa main
 ([`5b2db4b8`](https://gitlab.freedesktop.org/mesa/mesa/-/commit/5b2db4b8)) and no longer carried here.
