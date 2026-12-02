@@ -86,6 +86,15 @@ tu_display_buffer_connect(void)
       return -1;
    }
 
+   struct ucred peer;
+   socklen_t peer_size = sizeof(peer);
+   if (getsockopt(fd, SOL_SOCKET, SO_PEERCRED, &peer, &peer_size) != 0 ||
+       peer.pid == getpid()) {
+      close(fd);
+      tu_display_buffer_absent = true;
+      return -1;
+   }
+
    tu_display_buffer_socket = fd;
    return fd;
 }
