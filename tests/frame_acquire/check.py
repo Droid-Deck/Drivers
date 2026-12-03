@@ -39,18 +39,22 @@ def verify_present_order(source):
     assert 'acquire_fd >= 0 &&' in commit
     assert 'swapchain_display && !sw &&' in wayland
     assert 'debug_get_bool_option("DROIDDECK_GAME_FRAME_ACQUIRE", false)' in wayland
-    assert '!wsi_wl_use_explicit_sync(display, wsi_wl->wsi)' in wayland
+    assert '!wsi_wl_use_explicit_sync(display, wsi)' in wayland
 
 
 def verify_helpers(source, include):
     common = (source / 'wsi_common.c').read_text()
     _, helpers = common.split('static bool\nwsi_prepare_dd_acquire(', 1)
     helpers, _ = helpers.split('VkResult\nwsi_common_queue_present(', 1)
+    wayland = (source / 'wsi_common_wayland.c').read_text()
+    _, negotiation = wayland.split('static bool\nwsi_wl_dd_acquire_opt_in(', 1)
+    negotiation, _ = negotiation.split('enum wsi_wl_fmt_flag {', 1)
     harness = Path(__file__).with_name('harness.c')
 
     with tempfile.TemporaryDirectory() as directory:
         temp = Path(directory)
         (temp / 'mesa_acquire_helpers.h').write_text('static bool\nwsi_prepare_dd_acquire(' + helpers)
+        (temp / 'mesa_acquire_negotiation.h').write_text('static bool\nwsi_wl_dd_acquire_opt_in(' + negotiation)
         executable = temp / 'frame-acquire-check'
         subprocess.run([
             'cc', '-std=c11', '-Wall', '-Wextra', '-Werror',

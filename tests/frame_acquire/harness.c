@@ -3,12 +3,14 @@
 #include <fcntl.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 #include <unistd.h>
 #include <vulkan/vulkan.h>
 
 struct wsi_device {
    PFN_vkCreateSemaphore CreateSemaphore;
    PFN_vkGetSemaphoreFdKHR GetSemaphoreFdKHR;
+   bool dd_acquire_sync_fd_supported;
 };
 struct wsi_swapchain {
    const struct wsi_device *wsi;
@@ -21,6 +23,31 @@ struct wsi_image {
 };
 
 #include "mesa_acquire_helpers.h"
+
+struct wsi_wl_display {
+   uint32_t dd_game_frame_acquire_global;
+   bool dd_game_frame_acquire_opt_in;
+   bool wl_dmabuf;
+   bool standard_syncobj;
+};
+
+static bool env_opt_in;
+
+static bool
+debug_get_bool_option(const char *name, bool fallback)
+{
+   assert(strcmp(name, "DROIDDECK_GAME_FRAME_ACQUIRE") == 0 && !fallback);
+   return env_opt_in;
+}
+
+static bool
+wsi_wl_use_explicit_sync(struct wsi_wl_display *display, struct wsi_device *wsi)
+{
+   (void)wsi;
+   return display->standard_syncobj;
+}
+
+#include "mesa_acquire_negotiation.h"
 
 static unsigned create_count, export_count;
 static VkResult create_result, export_result;
@@ -54,9 +81,40 @@ fake_export(VkDevice device, const VkSemaphoreGetFdInfoKHR *info, int *out)
    return export_result;
 }
 
+static void
+test_negotiation(void)
+{
+   struct wsi_device device = {.GetSemaphoreFdKHR = fake_export, .dd_acquire_sync_fd_supported = true};
+   struct wsi_wl_display display = {.wl_dmabuf = true};
+
+   assert(!wsi_wl_dd_acquire_opt_in(&device, true, false)); // Off by default.
+   env_opt_in = true;
+   assert(!wsi_wl_dd_acquire_opt_in(&device, false, false)); // Capability query.
+   assert(!wsi_wl_dd_acquire_opt_in(&device, true, true)); // Software WSI.
+   device.dd_acquire_sync_fd_supported = false;
+   assert(!wsi_wl_dd_acquire_opt_in(&device, true, false)); // Unsupported GPU.
+   device.dd_acquire_sync_fd_supported = true;
+   device.GetSemaphoreFdKHR = NULL;
+   assert(!wsi_wl_dd_acquire_opt_in(&device, true, false));
+   device.GetSemaphoreFdKHR = fake_export;
+
+   assert(!wsi_wl_dd_acquire_can_bind(&display, &device));
+   display.dd_game_frame_acquire_opt_in = wsi_wl_dd_acquire_opt_in(&device, true, false);
+   assert(display.dd_game_frame_acquire_opt_in);
+   assert(!wsi_wl_dd_acquire_can_bind(&display, &device)); // Older compositor.
+   display.dd_game_frame_acquire_global = 1;
+   assert(wsi_wl_dd_acquire_can_bind(&display, &device));
+   display.wl_dmabuf = false;
+   assert(!wsi_wl_dd_acquire_can_bind(&display, &device));
+   display.wl_dmabuf = true;
+   display.standard_syncobj = true;
+   assert(!wsi_wl_dd_acquire_can_bind(&display, &device));
+}
+
 int
 main(void)
 {
+   test_negotiation();
    const struct wsi_device wsi = {
       .CreateSemaphore = fake_create,
       .GetSemaphoreFdKHR = fake_export,
