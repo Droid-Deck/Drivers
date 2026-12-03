@@ -25,3 +25,7 @@ jobs:
             git -c advice.detachedHead=false clone -q --shared mesa "mesa-$target"
             python3 scripts/apply_patches.py "$target" "mesa-$target"
           done
+      - name: WSI sync-file import regression
+        env:
+          MESA_SOURCE: mesa-linux
+        run: python3 -m unittest discover -s tests -p test_wsi_sync.py -v
