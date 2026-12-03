@@ -1,0 +1,52 @@
+name: DD-Turnip v1.1.0 acquire-fence test artifact
+
+on:
+  push:
+    branches: [test/dd-turnip-v110-frame-acquire]
+    paths:
+      - '.github/workflows/test-v110-frame-acquire.yml'
+      - 'patches/linux/0007-dd-game-frame-acquire.patch'
+      - 'patches/series.json'
+      - 'scripts/package_frame_acquire_test.py'
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Build Linux ARM64 diagnostic artifact
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Host tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ninja-build flex bison glslang-tools pkg-config python3-pip gcc-aarch64-linux-gnu g++-aarch64-linux-gnu binutils-aarch64-linux-gnu libwayland-dev
+          sudo python3 -m pip install --break-system-packages --quiet 'meson==1.10.2' mako pyyaml packaging
+      - name: Verify exact base recipe and Mesa source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 27d6917cf4243f04775b243769bd3e0cf09b3bdc
+          test "$(scripts/fetch_mesa.sh mesa 15c6fd6181711ab13fe71fe711085287027f80df)" = 15c6fd6181711ab13fe71fe711085287027f80df
+          test "$(sha256sum patches/linux/0007-dd-game-frame-acquire.patch | cut -d' ' -f1)" = 93ec118a381d132df791286e5f125418be964db0016c0dacdf769f0f17bb8669
+      - name: Build Linux ARM64 Turnip with the v1.1.0 patch series
+        run: scripts/build_linux.sh mesa
+      - name: Verify ELF and package Linux-only diagnostic driver
+        run: python3 scripts/package_frame_acquire_test.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dd-turnip-v110-frame-acquire-linux-test
+          path: dist-frame-acquire/
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: dd-turnip-v110-frame-acquire-patch-log
+          path: work/linux/patch.log
+          if-no-files-found: ignore
+          retention-days: 7
