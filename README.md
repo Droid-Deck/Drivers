@@ -108,6 +108,7 @@ build and the release notes.
 | `tu/0001` (flushes before a render pass chain split across command buffers, UE5 indirect draws) | ✓ | ✓ |
 | `scripts/tu_serialized_retained_nir.py` + `tu/0002` (retained link-time optimization NIR kept serialized, CS2 pipeline pre-warm) | ✓ | ✓ |
 | `tu/0003` (oversized command stream BOs released on reset) | ✓ | ✓ |
+| `linux/0007` (optional producer acquire fence for nested Wayland) | | ✓ |
 
 A script whose anchor no longer matches Mesa main exits non-zero and a `.patch` that no longer applies fails
 `git apply`, so upstream drift fails the build instead of shipping a driver without the fix. The `Check`
@@ -120,6 +121,19 @@ repeat workaround is by [misakayuuki](https://github.com/misakayuuki). The A850 
 flush fixes are by [K11MCH1](https://github.com/K11MCH1). The A8XX buffer descriptor size fix by
 [airidosas252](https://github.com/airidosas252) is now in Mesa main
 ([`5b2db4b8`](https://gitlab.freedesktop.org/mesa/mesa/-/commit/5b2db4b8)) and no longer carried here.
+
+## Nested Wayland acquire fence
+
+The Linux WSI can attach a real producer sync file to the current Wayland buffer when the session explicitly
+opts in and the compositor advertises `droiddeck_game_frame_acquire_v1`. Standard Wayland syncobj still wins
+when both sides support it. Without opt-in, negotiation, or a transferable sync file, presentation follows the
+existing path; this extension does not change buffer release. The Android driver and ordinary X11 are unchanged.
+
+The Linux acquire-fence PR check cross-builds the DD-Turnip v1.2.0 Mesa pin and uploads a Linux-only test
+artifact. It runs the wire and descriptor-lifetime checks against the patched source. It does not publish a
+release or activate the feature on a device. The v1.1.0 Thor results in the
+[DroidDeck investigation](https://github.com/Droid-Deck/DroidDeck/pull/3636) are a prototype baseline, not
+hardware validation of this v1.2.0 producer.
 
 ## Versioning
 
