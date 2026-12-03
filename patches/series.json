@@ -1,5 +1,13 @@
 [
   {
+    "file": "wsi/0001-wsi-handle-signaled-sync-fd.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Accept an already-signaled Vulkan SYNC_FD payload (-1) without importing an invalid sync file into a dma-buf"
+  },
+  {
     "file": "scripts/gralloc_ubwc_detect.py",
     "targets": [
       "android"
