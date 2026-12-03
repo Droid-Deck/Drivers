@@ -1,0 +1,44 @@
+name: Linux acquire-fence build
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/check-linux-acquire.yml'
+      - 'patches/linux/0007-dd-game-frame-acquire.patch'
+      - 'tests/frame_acquire/**'
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      MESA_COMMIT: 8f10654105b7ed5af74f2d9885f1d8b62e1d66bf
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Host tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ninja-build flex bison glslang-tools pkg-config python3-pip gcc-aarch64-linux-gnu g++-aarch64-linux-gnu binutils-aarch64-linux-gnu libwayland-dev
+          sudo python3 -m pip install --break-system-packages --quiet 'meson==1.10.2' mako pyyaml packaging
+      - name: Build Linux ARM64 from the DD-Turnip v1.2.0 Mesa pin
+        run: |
+          set -euo pipefail
+          test "$(scripts/fetch_mesa.sh mesa "$MESA_COMMIT")" = "$MESA_COMMIT"
+          scripts/build_linux.sh mesa
+          test "$(cat out/linux/mesa-commit)" = "$MESA_COMMIT"
+      - name: Check patched source and build the Linux-only test artifact
+        run: |
+          set -euo pipefail
+          python3 tests/frame_acquire/check.py work/linux/mesa
+          PYTHONPATH=scripts python3 tests/frame_acquire/package.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dd-turnip-v120-acquire-fence-linux-test
+          path: acquire-fence-test/
+          if-no-files-found: error
+          retention-days: 7

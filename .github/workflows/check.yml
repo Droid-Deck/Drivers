@@ -25,3 +25,5 @@ jobs:
             git -c advice.detachedHead=false clone -q --shared mesa "mesa-$target"
             python3 scripts/apply_patches.py "$target" "mesa-$target"
           done
+      - name: Linux acquire-fence contract
+        run: python3 tests/frame_acquire/check.py mesa-linux
