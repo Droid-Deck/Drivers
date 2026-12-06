@@ -111,8 +111,8 @@ the existing split path with one draw per packet. Calls with more than
 +   }
 +
 +   tu_cs_emit_pkt7(cs, CP_WAIT_MEM_WRITES, 0);
-+   tu_cs_emit_pkt7(cs, CP_WAIT_FOR_ME, 0);
 +   tu_emit_event_write<CHIP>(cmd, cs, FD_CACHE_INVALIDATE);
++   tu_cs_emit_pkt7(cs, CP_WAIT_FOR_ME, 0);
 +
 +   return true;
 +}
