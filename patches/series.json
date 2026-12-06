@@ -39,6 +39,14 @@
     "summary": "getsize / getinfo / getlod with a 16-bit destination on A850, as the proprietary driver emits them; the 32-bit forms return garbage there and break textureSize, texelFetch and textureQueryLod"
   },
   {
+    "file": "scripts/apply_a850_mova_delay.py",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Six delay slots instead of three between an ALU result and the mova that loads it into an address register on A850; with three the address register can be loaded with a wrong value, which broke register-indexed array access in loops"
+  },
+  {
     "file": "scripts/apply_a7xx_gen1_quirks.py",
     "targets": [
       "android",
@@ -210,5 +218,13 @@
       "linux"
     ],
     "summary": "Export the final writer acquire fence to a negotiated DroidDeck nested Wayland compositor when explicitly enabled"
+  },
+  {
+    "file": "tu/0004-tu-a850-indirect-draw-params.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Feed base vertex, base instance and draw index to indirect draws from the indirect buffer on A850, whose microcode does not write them, so gl_BaseVertex / gl_BaseInstance / gl_DrawID (and the SV_VertexID / SV_InstanceID that DXVK and VKD3D derive from them) are right in indirect draws"
   }
 ]
