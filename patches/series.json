@@ -39,6 +39,38 @@
     "summary": "getsize / getinfo / getlod with a 16-bit destination on A850, as the proprietary driver emits them; the 32-bit forms return garbage there and break textureSize, texelFetch and textureQueryLod"
   },
   {
+    "file": "scripts/apply_a850_mova_delay.py",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Six delay slots instead of three between an ALU result and the mova that loads it into an address register on A850; with three the address register can be loaded with a wrong value, which broke register-indexed array access in loops"
+  },
+  {
+    "file": "scripts/apply_a850_dpacc_delay.py",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Six delay slots instead of three after dp2acc / dp4acc on A850; with three the integer dot product result was read before it was ready about one time in fifty"
+  },
+  {
+    "file": "scripts/apply_a850_cs_linear_subgroups.py",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Dispatch compute work items in linear order on A850 when the shader uses ballots, elect, shuffles or scans; in tiled order the fiber order did not match the subgroup invocation IDs, so subgroupElect and subgroupBallot disagreed with gl_SubgroupInvocationID"
+  },
+  {
+    "file": "scripts/apply_a850_single_sample_interp.py",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "interpolateAtSample at one rasterization sample interpolates at the pixel centre on A850 without reading a sample position, which corrupted the result there"
+  },
+  {
     "file": "scripts/apply_a7xx_gen1_quirks.py",
     "targets": [
       "android",
@@ -210,5 +242,13 @@
       "linux"
     ],
     "summary": "Export the final writer acquire fence to a negotiated DroidDeck nested Wayland compositor when explicitly enabled"
+  },
+  {
+    "file": "tu/0004-tu-a850-indirect-draw-params.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Feed base vertex, base instance and draw index to indirect draws from the indirect buffer on A850, whose microcode does not write them, so gl_BaseVertex / gl_BaseInstance / gl_DrawID (and the SV_VertexID / SV_InstanceID that DXVK and VKD3D derive from them) are right in indirect draws"
   }
 ]

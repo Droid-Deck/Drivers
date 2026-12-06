@@ -93,6 +93,10 @@ build and the release notes.
 | `scripts/apply_a8xx_gpus.py` | ✓ | ✓ |
 | `scripts/apply_a8xx_cat4_rpt.py` | ✓ | ✓ |
 | `scripts/apply_a850_tex_query_half.py` | ✓ | ✓ |
+| `scripts/apply_a850_mova_delay.py` | ✓ | ✓ |
+| `scripts/apply_a850_dpacc_delay.py` | ✓ | ✓ |
+| `scripts/apply_a850_cs_linear_subgroups.py` | ✓ | ✓ |
+| `scripts/apply_a850_single_sample_interp.py` | ✓ | ✓ |
 | `scripts/apply_a7xx_gen1_quirks.py` | ✓ | ✓ |
 | `scripts/add_aimapper_gralloc.py` + `aimapper/u_gralloc_aimapper.c` | ✓ | |
 | `scripts/add_ubwc_swapchain_usage.py` | ✓ | |
@@ -109,6 +113,7 @@ build and the release notes.
 | `scripts/tu_serialized_retained_nir.py` + `tu/0002` (retained link-time optimization NIR kept serialized, CS2 pipeline pre-warm) | ✓ | ✓ |
 | `tu/0003` (oversized command stream BOs released on reset) | ✓ | ✓ |
 | `linux/0007` (optional producer acquire fence for nested Wayland) | | ✓ |
+| `tu/0004` (A850 indirect draw base vertex, base instance and draw index) | ✓ | ✓ |
 
 A script whose anchor no longer matches Mesa main exits non-zero and a `.patch` that no longer applies fails
 `git apply`, so upstream drift fails the build instead of shipping a driver without the fix. The `Check`
