@@ -94,6 +94,9 @@ build and the release notes.
 | `scripts/apply_a8xx_cat4_rpt.py` | ✓ | ✓ |
 | `scripts/apply_a850_tex_query_half.py` | ✓ | ✓ |
 | `scripts/apply_a850_mova_delay.py` | ✓ | ✓ |
+| `scripts/apply_a850_dpacc_delay.py` | ✓ | ✓ |
+| `scripts/apply_a850_cs_linear_subgroups.py` | ✓ | ✓ |
+| `scripts/apply_a850_single_sample_interp.py` | ✓ | ✓ |
 | `scripts/apply_a7xx_gen1_quirks.py` | ✓ | ✓ |
 | `scripts/add_aimapper_gralloc.py` + `aimapper/u_gralloc_aimapper.c` | ✓ | |
 | `scripts/add_ubwc_swapchain_usage.py` | ✓ | |
