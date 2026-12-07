@@ -250,5 +250,13 @@
       "linux"
     ],
     "summary": "Feed base vertex, base instance and draw index to indirect draws from the indirect buffer on A850, whose microcode does not write them, so gl_BaseVertex / gl_BaseInstance / gl_DrawID (and the SV_VertexID / SV_InstanceID that DXVK and VKD3D derive from them) are right in indirect draws"
+  },
+  {
+    "file": "tu/0005-tu-a8xx-a2-alpha-precision.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Rescale the 2-bit alpha of A2B10G10R10 textures that A8xx under KGSL samples as thirds instead of exact 0, 1/3, 2/3, 1 steps, so alpha tests and alpha-derived masks match on every API, not only DXVK and VKD3D (Mesa MR 45973)"
   }
 ]
