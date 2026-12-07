@@ -113,7 +113,7 @@ build and the release notes.
 | `scripts/tu_serialized_retained_nir.py` + `tu/0002` (retained link-time optimization NIR kept serialized, CS2 pipeline pre-warm) | ✓ | ✓ |
 | `tu/0003` (oversized command stream BOs released on reset) | ✓ | ✓ |
 | `linux/0007` (optional producer acquire fence for nested Wayland) | | ✓ |
-| `tu/0004` (A850 indirect draw base vertex, base instance and draw index) | ✓ | ✓ |
+| `scripts/apply_a850_draw_params.py` (A850 base vertex, base instance and draw index from VS input registers, register 0xa00a, multi-draw opcodes 0x9 / 0xa) | ✓ | ✓ |
 | `tu/0005` (A8XX A2B10G10R10 alpha precision under KGSL) | ✓ | ✓ |
 
 A script whose anchor no longer matches Mesa main exits non-zero and a `.patch` that no longer applies fails
@@ -128,7 +128,10 @@ flush fixes are by [K11MCH1](https://github.com/K11MCH1). The A8XX buffer descri
 [airidosas252](https://github.com/airidosas252) is now in Mesa main
 ([`5b2db4b8`](https://gitlab.freedesktop.org/mesa/mesa/-/commit/5b2db4b8)) and no longer carried here. The A8XX A2 alpha precision fix is adapted from Igalia's
 [Mesa MR 45973](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45973), enabled for every program
-instead of only DXVK and VKD3D.
+instead of only DXVK and VKD3D. The A850 draw-parameter fix (vertex-shader input registers through register
+0xa00a and the multi-draw opcodes, read from a recording of the proprietary driver) is by
+[The412Banner](https://github.com/The412Banner) from [Banners-Turnip](https://github.com/The412Banner/Banners-Turnip); the A850
+microcode limitation it covers was found by [maxjivi05](https://github.com/maxjivi05) (#49).
 
 ## Nested Wayland acquire fence
 
