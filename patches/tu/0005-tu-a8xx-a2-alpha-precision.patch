@@ -112,10 +112,10 @@ index 6ef1b78..4c7d23c 100644
        unsigned char conversion_swiz[4], create_swiz[4];
 diff --git a/src/freedreno/vulkan/tu_nir_a2_alpha_workaround.h b/src/freedreno/vulkan/tu_nir_a2_alpha_workaround.h
 new file mode 100644
-index 0000000..83ff8d5
+index 0000000..31451fd
 --- /dev/null
 +++ b/src/freedreno/vulkan/tu_nir_a2_alpha_workaround.h
-@@ -0,0 +1,380 @@
+@@ -0,0 +1,381 @@
 +/*
 + * Copyright © 2026 Igalia S.L.
 + * SPDX-License-Identifier: MIT
@@ -377,8 +377,8 @@ index 0000000..83ff8d5
 +
 +/* Like match_a2_alpha_shape(), but the result has to be the alpha channel.
 + *
-+ * Comparisons are only fixed when the error changes them for an alpha of 1/3
-+ * or 2/3. For unfiltered texels whose product is only truncated, the error
++ * Comparisons of unfiltered texels are only fixed when the error changes them
++ * for an alpha of 1/3 or 2/3. For unfiltered texels whose product is only truncated, the error
 + * also has to change the result. A filtered alpha can be any value, so the
 + * error can change the truncated result for any constant.
 + */
@@ -390,7 +390,8 @@ index 0000000..83ff8d5
 +      return false;
 +
 +   if (is_a2_alpha_cmp(alu->op))
-+      return a2_alpha_cmp_error_matters(alu->op, site->src, k);
++      return !is_a2_alpha_load_unfiltered(nir_def_instr(site->result.def)) ||
++             a2_alpha_cmp_error_matters(alu->op, site->src, k);
 +
 +   return !is_a2_alpha_load_unfiltered(nir_def_instr(site->result.def)) ||
 +          !is_a2_alpha_only_truncated(&site->alu->def) || a2_alpha_error_matters(alu->op, k);
