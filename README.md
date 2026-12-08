@@ -115,6 +115,7 @@ build and the release notes.
 | `linux/0007` (optional producer acquire fence for nested Wayland) | | ✓ |
 | `scripts/apply_a850_draw_params.py` (A850 base vertex, base instance and draw index from VS input registers, register 0xa00a, multi-draw opcodes 0x9 / 0xa) | ✓ | ✓ |
 | `tu/0005` (A8XX A2B10G10R10 alpha precision under KGSL) | ✓ | ✓ |
+| `scripts/apply_a830_indexed_draw_split.py` (A830 / A831 Cyberpunk 2077 hang: long indexed draws split into chunks; skips itself once Mesa carries the fix) | ✓ | ✓ |
 
 A script whose anchor no longer matches Mesa main exits non-zero and a `.patch` that no longer applies fails
 `git apply`, so upstream drift fails the build instead of shipping a driver without the fix. The `Check`
@@ -131,7 +132,9 @@ flush fixes are by [K11MCH1](https://github.com/K11MCH1). The A8XX buffer descri
 instead of only DXVK and VKD3D. The A850 draw-parameter fix (vertex-shader input registers through register
 0xa00a and the multi-draw opcodes, read from a recording of the proprietary driver) is by
 [The412Banner](https://github.com/The412Banner) from [Banners-Turnip](https://github.com/The412Banner/Banners-Turnip); the A850
-microcode limitation it covers was found by [maxjivi05](https://github.com/maxjivi05) (#49).
+microcode limitation it covers was found by [maxjivi05](https://github.com/maxjivi05) (#49). The A830 / A831 Cyberpunk 2077 hang workaround (indexed draws split into 6144-index chunks) is by Artem Peshkov
+([Hugo223](https://gitlab.freedesktop.org/Hugo223), [`c5f5d6f0`](https://gitlab.freedesktop.org/Hugo223/mesa/-/commit/c5f5d6f055e1de648bbf0e2707d4d763ecc33703),
+[Mesa issue #17166](https://gitlab.freedesktop.org/mesa/mesa/-/work_items/17166)), carried here until Mesa merges it.
 
 ## Nested Wayland acquire fence
 

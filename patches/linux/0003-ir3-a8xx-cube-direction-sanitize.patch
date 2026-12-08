@@ -1,9 +1,6 @@
 --- a/src/freedreno/common/freedreno_dev_info.h
 +++ b/src/freedreno/common/freedreno_dev_info.h
-@@ -493,6 +493,8 @@ struct fd_dev_info {
- 
-       /* On a750+ SUBPASS_FENCE also implicitly does CCU_RESOLVE_CLEAN */
-       bool subpass_fence_cleans_resolve;
+@@ -496,3 +496,5 @@ struct fd_dev_info {
 +
 +      bool cube_coord_hang_quirk;
     } props;
