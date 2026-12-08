@@ -244,6 +244,13 @@
     "summary": "Export the final writer acquire fence to a negotiated DroidDeck nested Wayland compositor when explicitly enabled"
   },
   {
+    "file": "linux/0008-tu-kgsl-allow-khr-display.patch",
+    "targets": [
+      "linux"
+    ],
+    "summary": "Keep the GPU visible when an application enables VK_KHR_display on KGSL; there is no display node, so it simply reports no displays"
+  },
+  {
     "file": "scripts/apply_a850_draw_params.py",
     "targets": [
       "android",
