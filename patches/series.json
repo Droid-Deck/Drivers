@@ -258,5 +258,13 @@
       "linux"
     ],
     "summary": "Rescale the 2-bit alpha of A2B10G10R10 textures that A8xx under KGSL samples as thirds instead of exact 0, 1/3, 2/3, 1 steps, so alpha tests and alpha-derived masks match on every API, not only DXVK and VKD3D (Mesa MR 45973)"
+  },
+  {
+    "file": "scripts/apply_a830_indexed_draw_split.py",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Adreno 830 / 831: split long indexed triangle-list draws into 6144-index chunks for Cyberpunk 2077 only, which otherwise hangs the GPU (Mesa issue #17166, by Artem Peshkov); does nothing once Mesa has its own version"
   }
 ]
