@@ -275,6 +275,14 @@
     "summary": "Rescale the 2-bit alpha of A2B10G10R10 textures that A8xx under KGSL samples as thirds instead of exact 0, 1/3, 2/3, 1 steps, so alpha tests and alpha-derived masks match on every API, not only DXVK and VKD3D (Mesa MR 45973)"
   },
   {
+    "file": "tu/0006-tu-expose-device-local-only-memory-type.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Expose the DEVICE_LOCAL-only memory type to native Vulkan applications by default and keep it off for API translation layers, so allocators that refuse HOST_VISIBLE types for device-local images find a type instead of failing and leaking on every retry; the one per-application rule that enabled it is removed as redundant"
+  },
+  {
     "file": "scripts/apply_a830_indexed_draw_split.py",
     "targets": [
       "android",

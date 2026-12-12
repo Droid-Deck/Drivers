@@ -564,14 +564,15 @@ index 1d37771..e2ec229 100755
        .access = static_cast<enum gl_access_qualifier>(ACCESS_NON_WRITEABLE | ACCESS_CAN_REORDER | ACCESS_CAN_SPECULATE),
        .align_mul = 4, .align_offset = 0);
  }
-@@ -1742,7 +1756,8 @@ tu_lower_io(nir_shader *shader, struct tu_device *dev,
+@@ -1742,8 +1756,9 @@ tu_lower_io(nir_shader *shader, struct tu_device *dev,
  
     if (dev->physical_device->compiler_options.enable_ssbo_emulation ||
         (dev->physical_device->compiler_options.enable_texel_buffer_emulation &&
 -        !dev->compiler->info->props.has_resbase)) {
 +        !dev->compiler->info->props.has_resbase) ||
 +       (dev->physical_device->compiler_options.a2_alpha_fixup && tu_nir_has_a2_alpha_sites(shader))) {
-       const_state->num_bindless_base_addresses = layout->num_sets;
+       const_state->num_bindless_base_addresses =
+          tu_pipeline_layout_num_slots(layout);
  
        if (dev->physical_device->reserved_set_idx >= 0) {
 @@ -3841,6 +3856,11 @@ tu_shader_create(struct tu_device *dev,

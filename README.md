@@ -116,6 +116,7 @@ build and the release notes.
 | `linux/0007` (optional producer acquire fence for nested Wayland) | | ✓ |
 | `scripts/apply_a850_draw_params.py` (A850 base vertex, base instance and draw index from VS input registers, register 0xa00a, multi-draw opcodes 0x9 / 0xa) | ✓ | ✓ |
 | `tu/0005` (A8XX A2B10G10R10 alpha precision under KGSL) | ✓ | ✓ |
+| `tu/0006` (device-local-only memory type for native Vulkan, off for translation layers) | ✓ | ✓ |
 | `scripts/apply_a830_indexed_draw_split.py` (A830 / A831 Cyberpunk 2077 hang: long indexed draws split into chunks; skips itself once Mesa carries the fix) | ✓ | ✓ |
 
 A script whose anchor no longer matches Mesa main exits non-zero and a `.patch` that no longer applies fails
