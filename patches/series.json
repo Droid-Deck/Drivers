@@ -289,5 +289,28 @@
       "linux"
     ],
     "summary": "Adreno 830 / 831: split long indexed triangle-list draws into 6144-index chunks for Cyberpunk 2077 only, which otherwise hangs the GPU (Mesa issue #17166, by Artem Peshkov); does nothing once Mesa has its own version"
+  },
+  {
+    "file": "tu/0007-tu-ext-descriptor-heap.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "VK_EXT_descriptor_heap and VK_KHR_shader_untyped_pointers behind TU_EXPERIMENTAL=descriptor_heap, plus 64-byte storage buffer descriptors for vkd3d-proton (Mesa MR 45146 by Connor Abbott)"
+  },
+  {
+    "file": "tu/0008-tu-64byte-ssbo-only-with-descriptor-heap.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Use 64-byte SSBO descriptors only when TU_EXPERIMENTAL=descriptor_heap is set, so the classic descriptor path is unchanged"
+  },
+  {
+    "file": "linux/0009-tu-mesh-setup-embedded-samplers.patch",
+    "targets": [
+      "linux"
+    ],
+    "summary": "Pass the empty embedded sampler array to the mesh shader emulation setup shader, as tu/0007 requires (Mesa MR 45146 by Connor Abbott)"
   }
 ]

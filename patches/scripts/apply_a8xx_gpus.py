@@ -6,7 +6,6 @@ from mesa_edit import replace
 DEVICES = 'src/freedreno/common/freedreno_devices.py'
 
 A810_PROPS = (
-    '[a7xx_base, a7xx_gen3, a8xx_base, a8xx_gen1, a8xx_vpc_cache_sm, GPUProps(\n'
     '            # This is possibly also needed for a830 (and all of a8xx),\n'
     '            # move to a8xx_base if confirmed needed for a830.\n'
     '            has_fs_tex_prefetch = False,\n'
