@@ -2529,7 +2529,7 @@ index ff53c645..beb8fc04 100644
 +                 const vk_sampler_state_array *embedded_samplers,
                   const struct tu_shader_key *key,
                   const struct tu_shader_info *info,
-@@ -3795,7 +4142,26 @@ tu_shader_create(struct tu_device *dev,
+@@ -3795,7 +4142,23 @@ tu_shader_create(struct tu_device *dev,
  {
 -   struct tu_shader *shader = tu_shader_init(dev, key_data, key_size);
 +   struct tu_shader *shader =
@@ -2548,9 +2548,6 @@ index ff53c645..beb8fc04 100644
 +         tu_embedded_sampler_heap_get(dev, descriptor,
 +                                      &shader->embedded_samplers[i]);
 +      if (result != VK_SUCCESS) {
-+         for (unsigned j = 0; j < i; j++) {
-+            tu_embedded_sampler_heap_put(dev, shader->embedded_samplers[j]);
-+         }
 +         tu_shader_destroy(dev, shader);
 +         return result;
 +      }
@@ -2674,6 +2671,16 @@ index ff53c645..beb8fc04 100644
 +   *shader = tu_shader_init(dev, 0, NULL, 0);
     if (!*shader)
        return VK_ERROR_OUT_OF_HOST_MEMORY;
+@@ -4279,4 +4658,9 @@ tu_shader_destroy(struct tu_device *dev,
+       ralloc_free(const_cast<struct ir3_shader_variant *>(shader->safe_const_variant));
+ 
++   for (unsigned i = 0; i < shader->embedded_sampler_count; i++) {
++      if (shader->embedded_samplers[i])
++         tu_embedded_sampler_heap_put(dev, shader->embedded_samplers[i]);
++   }
++
+    vk_free(&dev->vk.alloc, shader);
+ }
 diff --git a/src/freedreno/vulkan/tu_shader.h b/src/freedreno/vulkan/tu_shader.h
 index 1cb5c47f..85de0917 100644
 --- a/src/freedreno/vulkan/tu_shader.h
