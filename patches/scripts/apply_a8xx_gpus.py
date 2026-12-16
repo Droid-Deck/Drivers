@@ -60,7 +60,8 @@ replace(
 )
 replace(DEVICES, A829_PROPS, A829_PROPS + '            disable_gmem = True,\n', 'A829 disable_gmem')
 
-for chip_id, name in (('0x44041430', '845'), ('0x44051431', '850')):
+# The A850 has its own entry (apply_a850_entry.py); only the A845 rides on the A840 entry.
+for chip_id, name in (('0x44041430', '845'),):
     if chip_id not in Path(DEVICES).read_text():
         replace(
             DEVICES,
