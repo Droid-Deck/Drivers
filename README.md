@@ -91,6 +91,7 @@ build and the release notes.
 | `scripts/gralloc_ubwc_detect.py` | ✓ | |
 | `scripts/fix_a8xx_dev_info.py` | ✓ | ✓ |
 | `scripts/apply_a8xx_gpus.py` | ✓ | ✓ |
+| `scripts/apply_a850_entry.py` (A850 device entry of its own, every value checked against the phone and the proprietary driver) | ✓ | ✓ |
 | `scripts/apply_a8xx_cat4_rpt.py` | ✓ | ✓ |
 | `scripts/apply_a850_tex_query_half.py` | ✓ | ✓ |
 | `scripts/apply_a850_mova_delay.py` | ✓ | ✓ |
@@ -135,7 +136,7 @@ flush fixes are by [K11MCH1](https://github.com/K11MCH1). The A8XX buffer descri
 instead of only DXVK and VKD3D. The A850 draw-parameter fix (vertex-shader input registers through register
 0xa00a and the multi-draw opcodes, read from a recording of the proprietary driver) is by
 [The412Banner](https://github.com/The412Banner) from [Banners-Turnip](https://github.com/The412Banner/Banners-Turnip); the A850
-microcode limitation it covers was found by [maxjivi05](https://github.com/maxjivi05) (#49). The A830 / A831 Cyberpunk 2077 hang workaround (indexed draws split into 6144-index chunks) is by Artem Peshkov
+microcode limitation it covers was found by [maxjivi05](https://github.com/maxjivi05) (#49). The A850 device entry is by [The412Banner](https://github.com/The412Banner) from [Banners-Turnip](https://github.com/The412Banner/Banners-Turnip). The A830 / A831 Cyberpunk 2077 hang workaround (indexed draws split into 6144-index chunks) is by Artem Peshkov
 ([Hugo223](https://gitlab.freedesktop.org/Hugo223), [`c5f5d6f0`](https://gitlab.freedesktop.org/Hugo223/mesa/-/commit/c5f5d6f055e1de648bbf0e2707d4d763ecc33703),
 [Mesa issue #17166](https://gitlab.freedesktop.org/mesa/mesa/-/work_items/17166)), carried here until Mesa merges it. VK_EXT_descriptor_heap is Connor Abbott's
 [Mesa MR 45146](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45146), rebased onto this patch set and carried here until Mesa merges it.

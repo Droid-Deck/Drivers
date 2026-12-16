@@ -20,7 +20,15 @@
       "android",
       "linux"
     ],
-    "summary": "A810 / A829 / A845 / A850 KGSL chip IDs, A810 / A829 disable_gmem, plus the A825 entry"
+    "summary": "A810 / A829 / A845 KGSL chip IDs, A810 / A829 disable_gmem, plus the A825 entry"
+  },
+  {
+    "file": "scripts/apply_a850_entry.py",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Adreno 850 device entry of its own instead of its chip ID on the A840 entry: every value checked against KGSL on the phone and the proprietary driver (register values PC_UNKNOWN_980B and RB_BIN_FOVEAT_XY_FDM_OFFSET as it writes them, VPC buffer sizes, 18 MiB GMEM, 32 KiB compute shared memory), Mesa MR 45384 only where those give no answer"
   },
   {
     "file": "scripts/apply_a8xx_cat4_rpt.py",
