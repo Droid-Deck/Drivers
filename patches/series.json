@@ -320,5 +320,13 @@
       "linux"
     ],
     "summary": "Pass the empty embedded sampler array to the mesh shader emulation setup shader, as tu/0007 requires (Mesa MR 45146 by Connor Abbott)"
+  },
+  {
+    "file": "tu/0009-tu-ir3-a850-matrix-unit-cooperative-matrix.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "VK_KHR_cooperative_matrix on the Adreno 850 matrix unit (MALU): fp16 and int8 tiles of 64 x 16 / 32 / 64 in compute shaders, as the proprietary driver offers them apart from fp32; encodings, lane layout and the KGSL job flag read from recordings of the proprietary driver. Only on chip ID 0x44051431; only shaders with cooperative matrices use the new code"
   }
 ]
