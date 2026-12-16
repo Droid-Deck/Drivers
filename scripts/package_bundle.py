@@ -104,7 +104,8 @@ def driver_meta(platform, version, mesa_version, mesa_commit, digest, api=None):
     }
 
 
-def notice(tag, mesa_version, mesa_commit, source_tag=None, targets='for Android (android/) and Linux ARM64 (linux/)', url=CI_URL):
+def notice(tag, mesa_version, mesa_commit, source_tag=None, targets='for Android (android/) and Linux ARM64 (linux/)', url=CI_URL,
+           mesa_licenses='LICENSES/mesa/', gpl='LICENSES/GPL-3.0.txt'):
     source_tag = source_tag or tag
     return f'''{tag}
 
@@ -115,8 +116,8 @@ Source: {source_tag}-source.tar.xz, published with these drivers at {url}/{sourc
 It holds Mesa at that commit (mesa/) and the patches and build scripts that produced them (drivers/).
 
 Licenses: Mesa is under the MIT license, with the exceptions its files name; its license texts are in
-LICENSES/mesa/. The patch set is distributed under the GNU General Public License version 3
-(LICENSES/GPL-3.0.txt), and so are these drivers.
+{mesa_licenses}. The patch set is distributed under the GNU General Public License version 3
+({gpl}), and so are these drivers.
 '''
 
 
@@ -141,12 +142,22 @@ def write_zip(path, files):
     return digest
 
 
+def flat_license_name(name):
+    return 'LICENSE-' + name.removeprefix('LICENSES/').replace('/', '-')
+
+
 def emu_files(version, mesa_version, mesa_commit, library, api, licenses):
     tag = f'{EMU_PREFIX}{version}'
     meta = emu_meta(version, mesa_version, mesa_commit, api)
     text = notice(tag, mesa_version, mesa_commit, f'{PREFIX}{version}',
-                  'for Android emulators that load Adrenotools drivers', DRIVERS_URL)
-    return {'meta.json': (json.dumps(meta, indent=2) + '\n').encode(), LIBRARY: library, 'NOTICE': text.encode(), **licenses}
+                  'for Android emulators that load Adrenotools drivers', DRIVERS_URL,
+                  'the LICENSE-mesa-* files', flat_license_name('LICENSES/GPL-3.0.txt'))
+    files = {'meta.json': (json.dumps(meta, indent=2) + '\n').encode(), LIBRARY: library, 'NOTICE': text.encode(),
+             **{flat_license_name(name): data for name, data in licenses.items()}}
+    nested = [name for name in files if '/' in name]
+    if nested:
+        fail(f'emulator package entries must sit at the zip root: {", ".join(nested)}')
+    return files
 
 
 def source_archive(mesa, recipe, tag, text, dist):

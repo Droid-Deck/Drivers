@@ -59,8 +59,12 @@ packages (Switch emulators and other Android emulators with a custom driver pick
 meta.json
 libvulkan_freedreno.so
 NOTICE
-LICENSES/…
+LICENSE-GPL-3.0.txt
+LICENSE-mesa-…
 ```
+
+Every file sits at the zip root: some emulators' driver importers copy each entry into one folder without creating
+subfolders, so a nested path makes the whole import fail.
 
 ```json
 {
