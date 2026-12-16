@@ -44,12 +44,31 @@ class MinApiTest(unittest.TestCase):
 
 class EmuPackageTest(unittest.TestCase):
     def files(self):
-        return emu_files('1.2.3', '26.3.0-devel', MESA, b'ELF', 30, {'LICENSES/GPL-3.0.txt': b'GPL'})
+        return emu_files('1.2.3', '26.3.0-devel', MESA, b'ELF', 30,
+                         {'LICENSES/GPL-3.0.txt': b'GPL', 'LICENSES/mesa/exceptions/Linux-Syscall-Note': b'NOTE'})
 
     def test_layout_loads_as_an_adrenotools_package(self):
         files = self.files()
-        self.assertEqual(sorted(files), sorted(['meta.json', LIBRARY, 'NOTICE', 'LICENSES/GPL-3.0.txt']))
+        self.assertEqual(sorted(files), sorted(['meta.json', LIBRARY, 'NOTICE', 'LICENSE-GPL-3.0.txt',
+                                                'LICENSE-mesa-exceptions-Linux-Syscall-Note']))
         self.assertEqual(files[LIBRARY], b'ELF')
+
+    def test_every_entry_extracts_into_a_folder_without_creating_subfolders(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            package = Path(tmp) / 'emu.zip'
+            write_zip(package, self.files())
+            target = Path(tmp) / 'driver'
+            target.mkdir()
+            with zipfile.ZipFile(package) as archive:
+                for entry in archive.infolist():
+                    (target / entry.filename).write_bytes(archive.read(entry))
+            self.assertTrue((target / 'meta.json').is_file())
+            self.assertEqual((target / LIBRARY).read_bytes(), b'ELF')
+
+    def test_notice_names_the_flat_license_files(self):
+        text = self.files()['NOTICE'].decode()
+        self.assertIn('LICENSE-GPL-3.0.txt', text)
+        self.assertNotIn('LICENSES/', text)
 
     def test_meta_has_the_fields_emulator_loaders_read(self):
         meta = json.loads(self.files()['meta.json'])
