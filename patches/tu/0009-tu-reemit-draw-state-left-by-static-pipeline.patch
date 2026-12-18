@@ -1,0 +1,40 @@
+From f14c38d32c27c17ed4be37cf3384129e4dda198c Mon Sep 17 00:00:00 2001
+From: Brian Degenhardt <bmd@bmdhacks.com>
+Date: Tue, 17 Nov 2026 00:43:06 -0800
+Subject: [PATCH] tu: re-emit a draw state the previous pipeline held
+ statically
+
+When a pipeline is bound, every draw-state slot it sets statically takes
+its group; a slot it leaves to dynamic state keeps whatever group is
+there until the dynamic state is marked dirty, and the runtime marks it
+dirty only when the dynamic value changes. If the previous pipeline held
+the slot with a static group whose values never reached the dynamic
+state, the slot keeps that group: a pipeline that declares the blend
+constants dynamic but blends nothing gets a static blend-constant group
+of zeros, and the next pipeline that blends with a constant draws with
+zeros while the application's value, unchanged, is never sent.
+
+On an Adreno 610 this dropped a blended layer that takes its factor from
+the blend constants in about half the frames of a replay. Mark the
+dynamic state dirty whenever a slot leaves static control.
+
+From ARMSX2 Turnip (bmdhacks/armsx2-turnip), MIT.
+---
+ src/freedreno/vulkan/tu_cmd_buffer.cc | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/src/freedreno/vulkan/tu_cmd_buffer.cc b/src/freedreno/vulkan/tu_cmd_buffer.cc
+index c7d3353..6de5df0 100644
+--- a/src/freedreno/vulkan/tu_cmd_buffer.cc
++++ b/src/freedreno/vulkan/tu_cmd_buffer.cc
+@@ -5956,6 +5956,10 @@ tu_CmdBindPipeline(VkCommandBuffer commandBuffer,
+          tu_cs_emit_draw_state(cs, TU_DRAW_STATE_DYNAMIC + i, pipeline->dynamic_state[i]);
+    }
+ 
++   if (cmd->state.pipeline_draw_states & ~set_state_mask)
++      BITSET_SET_RANGE(cmd->vk.dynamic_graphics_state.dirty, 0,
++                       MESA_VK_DYNAMIC_GRAPHICS_STATE_ENUM_MAX - 1);
++
+    cmd->state.pipeline_draw_states = set_state_mask;
+    u_foreach_bit(i, set_state_mask)
+       cmd->state.dynamic_state[i] = pipeline->dynamic_state[i];

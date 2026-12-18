@@ -123,6 +123,7 @@ build and the release notes.
 | `tu/0006` (device-local-only memory type for native Vulkan, off for translation layers) | ✓ | ✓ |
 | `scripts/apply_a830_indexed_draw_split.py` (A830 / A831 Cyberpunk 2077 hang: long indexed draws split into chunks; skips itself once Mesa carries the fix) | ✓ | ✓ |
 | `tu/0007` + `tu/0008` + `linux/0009` (VK_EXT_descriptor_heap and its 64-byte SSBO descriptors, both only with `TU_EXPERIMENTAL=descriptor_heap`) | ✓ | ✓ |
+| `tu/0009` … `tu/0011` (draw state re-emitted after a static pipeline, early depth test for safe depth writes without LRZ, memory budget read at most every 100 ms) | ✓ | ✓ |
 
 A script whose anchor no longer matches Mesa main exits non-zero and a `.patch` that no longer applies fails
 `git apply`, so upstream drift fails the build instead of shipping a driver without the fix. The `Check`
@@ -142,7 +143,7 @@ instead of only DXVK and VKD3D. The A850 draw-parameter fix (vertex-shader input
 microcode limitation it covers was found by [maxjivi05](https://github.com/maxjivi05) (#49). The A830 / A831 Cyberpunk 2077 hang workaround (indexed draws split into 6144-index chunks) is by Artem Peshkov
 ([Hugo223](https://gitlab.freedesktop.org/Hugo223), [`c5f5d6f0`](https://gitlab.freedesktop.org/Hugo223/mesa/-/commit/c5f5d6f055e1de648bbf0e2707d4d763ecc33703),
 [Mesa issue #17166](https://gitlab.freedesktop.org/mesa/mesa/-/work_items/17166)), carried here until Mesa merges it. VK_EXT_descriptor_heap is Connor Abbott's
-[Mesa MR 45146](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45146), rebased onto this patch set and carried here until Mesa merges it.
+[Mesa MR 45146](https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/45146), rebased onto this patch set and carried here until Mesa merges it. The draw-state, early depth and memory budget fixes are by Brian Degenhardt ([bmdhacks](https://github.com/bmdhacks)) from [armsx2-turnip](https://github.com/bmdhacks/armsx2-turnip).
 
 ## Nested Wayland acquire fence
 

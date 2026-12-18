@@ -312,5 +312,29 @@
       "linux"
     ],
     "summary": "Pass the empty embedded sampler array to the mesh shader emulation setup shader, as tu/0007 requires (Mesa MR 45146 by Connor Abbott)"
+  },
+  {
+    "file": "tu/0009-tu-reemit-draw-state-left-by-static-pipeline.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Re-emit a draw state from dynamic state when the bound pipeline stops setting it statically, so blend constants and similar values are not left at the previous pipeline's zeros (ARMSX2 Turnip by Brian Degenhardt)"
+  },
+  {
+    "file": "tu/0010-tu-early-z-for-safe-depth-direction-without-lrz.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Keep the early depth test for depth-writing shaders with a safe declared direction in passes without LRZ (ARMSX2 Turnip by Brian Degenhardt)"
+  },
+  {
+    "file": "tu/0011-tu-cache-memavailable-budget.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Read MemAvailable for the memory budget at most every 100 ms instead of on every query (ARMSX2 Turnip by Brian Degenhardt)"
   }
 ]
