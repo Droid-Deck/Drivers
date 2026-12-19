@@ -25,7 +25,7 @@ built it (`drivers/`). `NOTICE` in the zip says where it is and which licenses a
 
 | Path | Driver |
 |---|---|
-| `android/` | Android, bionic libc, NDK r26d, KGSL. `meta.json` is the Adrenotools format, so the directory loads as-is. |
+| `android/` | Android, bionic libc, NDK r30, KGSL. `meta.json` is the Adrenotools format, so the directory loads as-is. |
 | `linux/` | Linux ARM64, glibc, KGSL + MSM, Wayland/X11 WSI. `meta.json` records platform, libc, Mesa commit and library SHA-256. |
 
 `manifest.json` indexes both drivers, so a loader picks one by platform:
