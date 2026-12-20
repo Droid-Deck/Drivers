@@ -1,0 +1,79 @@
+From fec7747abee15ad2635e2014369debfe77881864 Mon Sep 17 00:00:00 2001
+From: sergeymetallic <6938136+sergeymetallic@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 20:27:56 +0100
+Subject: [PATCH] tu: preserve VS state invalidation when uploading indirect
+ driver_params UBO
+
+On GPUs with load_shader_consts_via_preamble (A750+ / A8XX),
+tu6_emit_empty_vs_params() emits SP_UPDATE_CNTL(.vs_state = true) in
+TU_DRAW_STATE_VS_PARAMS so CP_LOAD_STATE6_GEOM constant loads from prior
+non-indirect draws cannot override the per-draw constants written by
+CP_DRAW_INDIRECT_MULTI at DST_OFF.
+
+Upstream commit 69f1f21f0258 added a tu6_emit_vs_params(..., indirect =
+true) call after tu6_emit_empty_vs_params() and tu6_draw_common() in the
+indirect draw commands. When the shader uses the driver_params UBO (e.g.
+draw_id_offset on A8XX), tu6_emit_vs_params() replaces
+TU_DRAW_STATE_VS_PARAMS via CP_SET_DRAW_STATE with only the UBO load
+before CP_DRAW_INDIRECT_MULTI executes, discarding the pending
+SP_UPDATE_CNTL(.vs_state = true).
+
+Emit SP_UPDATE_CNTL(.vs_state = true) before tu6_emit_driver_params_ubo()
+in tu6_emit_vs_params() when replacing TU_DRAW_STATE_VS_PARAMS for an
+indirect driver_params UBO upload (emit_indirect_ubo_state = need_ubo &&
+indirect_draw_cs).
+
+Fixes broken gl_DrawID in multi-draw vkCmdDrawIndexedIndirect (e.g.
+Detroit: Become Human on Adreno 830).
+Upstream Mesa MR !47671.
+---
+ src/freedreno/vulkan/tu_cmd_buffer.cc | 16 +++++++++++++++-
+ 1 file changed, 15 insertions(+), 1 deletion(-)
+
+diff --git a/src/freedreno/vulkan/tu_cmd_buffer.cc b/src/freedreno/vulkan/tu_cmd_buffer.cc
+index 3211885..b7d7a55 100644
+--- a/src/freedreno/vulkan/tu_cmd_buffer.cc
++++ b/src/freedreno/vulkan/tu_cmd_buffer.cc
+@@ -9549,9 +9549,13 @@ tu6_emit_vs_params(struct tu_cmd_buffer *cmd,
+       }
+    }
+ 
++   const bool emit_indirect_ubo_state = need_ubo && indirect_draw_cs;
++
+    uint32_t vs_params_size = 0;
+    if (!indirect)
+       vs_params_size += 3; /* VFD regs (3) */
++   if (emit_indirect_ubo_state)
++      vs_params_size += 2; /* SP_UPDATE_CNTL (2) */
+    if (offset) {
+       if (need_consts)
+          vs_params_size += 4; /* CONSTS packet (4) */
+@@ -9572,6 +9576,16 @@ tu6_emit_vs_params(struct tu_cmd_buffer *cmd,
+                       A6XX_VFD_INSTANCE_START_OFFSET(first_instance));
+    }
+ 
++   if (emit_indirect_ubo_state) {
++      /* Preserve VS state invalidation from tu6_emit_empty_vs_params() so
++       * prior CP_LOAD_STATE6_GEOM constant loads cannot override DST_OFF.
++       */
++      if (cmd->device->physical_device->info->chip >= A8XX)
++         tu_cs_emit_regs(&cs, SP_UPDATE_CNTL(A8XX, .vs_state = true));
++      else
++         tu_cs_emit_regs(&cs, SP_UPDATE_CNTL(A7XX, .vs_state = true));
++   }
++
+    /* It is implemented as INDIRECT load even on a750+ because with UBO
+     * lowering it would be tricky to get const offset for to use in multidraw,
+     * also we would need to ensure the offset is not 0.
+@@ -9600,7 +9614,7 @@ tu6_emit_vs_params(struct tu_cmd_buffer *cmd,
+ 
+    cmd->state.dirty |= TU_CMD_DIRTY_VS_PARAMS;
+ 
+-   if (need_ubo && indirect_draw_cs) {
++   if (emit_indirect_ubo_state) {
+       tu_cs_emit_pkt7(indirect_draw_cs, CP_SET_DRAW_STATE, 3);
+       tu_cs_emit_draw_state(indirect_draw_cs, TU_DRAW_STATE_VS_PARAMS,
+                             cmd->state.vs_params);
+-- 
+2.53.0
+
