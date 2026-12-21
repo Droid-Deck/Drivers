@@ -336,5 +336,13 @@
       "linux"
     ],
     "summary": "Read MemAvailable for the memory budget at most every 100 ms instead of on every query (ARMSX2 Turnip by Brian Degenhardt)"
+  },
+  {
+    "file": "tu/0012-tu-preserve-vs-state-invalidation-on-indirect-ubo.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Preserve SP_UPDATE_CNTL(.vs_state = true) when tu6_emit_vs_params() uploads the indirect driver_params UBO, fixing stale gl_DrawID in multi-draw indirect calls on A750+/A8XX (fixes Detroit: Become Human on Adreno 830)"
   }
 ]
