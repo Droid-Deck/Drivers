@@ -336,5 +336,13 @@
       "linux"
     ],
     "summary": "Read MemAvailable for the memory budget at most every 100 ms instead of on every query (ARMSX2 Turnip by Brian Degenhardt)"
+  },
+  {
+    "file": "tu/0012-tu-budget-leaves-memory-for-the-system.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Keep an eighth of RAM out of the memory budget, so a game that fills its budget leaves room for the rest of the device"
   }
 ]
