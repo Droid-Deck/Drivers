@@ -344,5 +344,13 @@
       "linux"
     ],
     "summary": "Keep an eighth of RAM out of the memory budget, so a game that fills its budget leaves room for the rest of the device"
+  },
+  {
+    "file": "tu/0013-tu-give-back-unused-pipeline-memory.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Shrink the memory of each shader and pipeline to what was written, instead of keeping about 4 KB of unused space for as long as it lives"
   }
 ]

@@ -1,0 +1,142 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Kurt Himebauch <136133082+xXJSONDeruloXx@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 13:20:00 -0500
+Subject: [PATCH] tu: give back the unused end of shader and pipeline memory
+
+The state of a shader or pipeline is written into a block of a size that
+is guessed up front, 1024 dwords more than the known parts. Most of the
+guess stays unused, and the block keeps it for as long as the object
+lives. A game with thousands of pipelines holds many 128 KB buffers that
+are mostly padding.
+
+Shrink the block to what was written, when nothing was allocated after
+it in the meantime.
+---
+diff --git a/src/freedreno/vulkan/tu_cs.cc b/src/freedreno/vulkan/tu_cs.cc
+index 3a8374a..2c1fffe 100644
+--- a/src/freedreno/vulkan/tu_cs.cc
++++ b/src/freedreno/vulkan/tu_cs.cc
+@@ -71,6 +71,27 @@ tu_cs_init_external(struct tu_cs *cs, struct tu_device *device,
+    cs->writeable = writeable;
+ }
+ 
++/* Ends a sub-stream CS made by tu_cs_init_suballoc() and gives the space it
++ * did not use back to the suballocator.
++ */
++void
++tu_cs_trim_suballoc(struct tu_cs *cs, struct tu_suballocator *suballoc,
++                    mtx_t *mtx, struct tu_suballoc_bo *bo)
++{
++   assert(cs->mode == TU_CS_MODE_SUB_STREAM && cs->refcount_bo == bo->bo);
++
++   uint32_t used =
++      (cs->start - static_cast<uint32_t *>(tu_suballoc_bo_map(bo))) *
++      sizeof(uint32_t);
++
++   cs->end = cs->reserved_end = cs->cur = cs->start;
++
++   /* Keep one dword so that no two allocations have the same address. */
++   mtx_lock(mtx);
++   tu_suballoc_bo_trim(suballoc, bo, MAX2(used, sizeof(uint32_t)));
++   mtx_unlock(mtx);
++}
++
+ /**
+  * Initialize a sub-command stream as a wrapper to an externally sub-allocated
+  * buffer.
+diff --git a/src/freedreno/vulkan/tu_cs.h b/src/freedreno/vulkan/tu_cs.h
+index f9905c3..667f2bb 100644
+--- a/src/freedreno/vulkan/tu_cs.h
++++ b/src/freedreno/vulkan/tu_cs.h
+@@ -255,6 +255,10 @@ tu_cs_init_external(struct tu_cs *cs, struct tu_device *device,
+                     uint32_t *start, uint32_t *end, uint64_t iova,
+                     bool writeable);
+ 
++void
++tu_cs_trim_suballoc(struct tu_cs *cs, struct tu_suballocator *suballoc,
++                    mtx_t *mtx, struct tu_suballoc_bo *bo);
++
+ void
+ tu_cs_init_suballoc(struct tu_cs *cs, struct tu_device *device,
+                     struct tu_suballoc_bo *bo);
+diff --git a/src/freedreno/vulkan/tu_pipeline.cc b/src/freedreno/vulkan/tu_pipeline.cc
+index f9f0b0b..853d989 100644
+--- a/src/freedreno/vulkan/tu_pipeline.cc
++++ b/src/freedreno/vulkan/tu_pipeline.cc
+@@ -4809,6 +4809,9 @@ tu_pipeline_builder_build(struct tu_pipeline_builder *builder,
+ 
+    tu_pipeline_builder_emit_state<CHIP>(builder, *pipeline);
+ 
++   tu_cs_trim_suballoc(&(*pipeline)->cs, &builder->device->pipeline_suballoc,
++                       &builder->device->pipeline_mutex, &(*pipeline)->bo);
++
+    if ((*pipeline)->type == TU_PIPELINE_GRAPHICS_LIB) {
+       struct tu_graphics_lib_pipeline *library =
+          tu_pipeline_to_graphics_lib(*pipeline);
+@@ -5265,6 +5268,9 @@ tu_compute_pipeline_create(VkDevice device,
+       tu6_emit_load_state(dev, &pipeline->base, layout);
+    }
+ 
++   tu_cs_trim_suballoc(&pipeline->base.cs, &dev->pipeline_suballoc,
++                       &dev->pipeline_mutex, &pipeline->base.bo);
++
+    tu_append_executable(&pipeline->base, v, nir_initial_disasm);
+ 
+    pipeline->instrlen = v->instrlen;
+diff --git a/src/freedreno/vulkan/tu_shader.cc b/src/freedreno/vulkan/tu_shader.cc
+index e19301f..0712e2a 100644
+--- a/src/freedreno/vulkan/tu_shader.cc
++++ b/src/freedreno/vulkan/tu_shader.cc
+@@ -3811,6 +3811,9 @@ tu_upload_shader(struct tu_device *dev,
+       }
+    }
+ 
++   tu_cs_trim_suballoc(&shader->cs, &dev->pipeline_suballoc,
++                       &dev->pipeline_mutex, &shader->bo);
++
+    return VK_SUCCESS;
+ }
+ 
+diff --git a/src/freedreno/vulkan/tu_suballoc.cc b/src/freedreno/vulkan/tu_suballoc.cc
+index 81eadc8..e66649c 100644
+--- a/src/freedreno/vulkan/tu_suballoc.cc
++++ b/src/freedreno/vulkan/tu_suballoc.cc
+@@ -104,6 +104,23 @@ tu_suballoc_bo_alloc(struct tu_suballoc_bo *suballoc_bo,
+    return VK_SUCCESS;
+ }
+ 
++/* Shrinks an allocation to the part that was used. The space is only given
++ * back when nothing was allocated after it.
++ */
++void
++tu_suballoc_bo_trim(struct tu_suballocator *suballoc, struct tu_suballoc_bo *bo,
++                    uint32_t size)
++{
++   assert(size <= bo->size);
++
++   if (suballoc->bo != bo->bo ||
++       bo->iova + bo->size != bo->bo->iova + suballoc->next_offset)
++      return;
++
++   suballoc->next_offset -= bo->size - size;
++   bo->size = size;
++}
++
+ void
+ tu_suballoc_bo_free(struct tu_suballocator *suballoc, struct tu_suballoc_bo *bo)
+ {
+diff --git a/src/freedreno/vulkan/tu_suballoc.h b/src/freedreno/vulkan/tu_suballoc.h
+index 0c82d0b..3846e7f 100644
+--- a/src/freedreno/vulkan/tu_suballoc.h
++++ b/src/freedreno/vulkan/tu_suballoc.h
+@@ -52,6 +52,10 @@ VkResult
+ tu_suballoc_bo_alloc(struct tu_suballoc_bo *suballoc_bo, struct tu_suballocator *suballoc,
+                      uint32_t size, uint32_t alignment);
+ 
++void
++tu_suballoc_bo_trim(struct tu_suballocator *suballoc, struct tu_suballoc_bo *bo,
++                    uint32_t size);
++
+ void *
+ tu_suballoc_bo_map(struct tu_suballoc_bo *bo);
+ 
