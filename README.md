@@ -123,7 +123,7 @@ build and the release notes.
 | `tu/0006` (device-local-only memory type for native Vulkan, off for translation layers) | ✓ | ✓ |
 | `scripts/apply_a830_indexed_draw_split.py` (A830 / A831 Cyberpunk 2077 hang: long indexed draws split into chunks; skips itself once Mesa carries the fix) | ✓ | ✓ |
 | `tu/0007` + `tu/0008` + `linux/0009` (VK_EXT_descriptor_heap and its 64-byte SSBO descriptors, both only with `TU_EXPERIMENTAL=descriptor_heap`) | ✓ | ✓ |
-| `tu/0009` … `tu/0011` (draw state re-emitted after a static pipeline, early depth test for safe depth writes without LRZ, memory budget read at most every 100 ms) | ✓ | ✓ |
+| `tu/0009` … `tu/0012` (draw state re-emitted after a static pipeline, early depth test for safe depth writes without LRZ, memory budget read at most every 100 ms and an eighth of RAM kept out of it) | ✓ | ✓ |
 
 A script whose anchor no longer matches Mesa main exits non-zero and a `.patch` that no longer applies fails
 `git apply`, so upstream drift fails the build instead of shipping a driver without the fix. The `Check`
