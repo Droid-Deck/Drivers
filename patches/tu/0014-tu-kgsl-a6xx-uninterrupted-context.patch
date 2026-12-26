@@ -1,0 +1,19 @@
+Subject: [PATCH] tu/kgsl: create A6XX contexts at the kernel's highest level
+
+The kernel interrupts a context only for work on a higher ringbuffer.
+Contexts in the highest one are never interrupted in the middle of a
+submission. For testing GPU hangs that stop when preemption is off.
+---
+diff --git a/src/freedreno/vulkan/tu_knl_kgsl.cc b/src/freedreno/vulkan/tu_knl_kgsl.cc
+--- a/src/freedreno/vulkan/tu_knl_kgsl.cc
++++ b/src/freedreno/vulkan/tu_knl_kgsl.cc
+@@ -56,6 +56,9 @@
+               KGSL_CONTEXT_PREAMBLE,
+    };
+ 
++   if (fd_dev_gen(&dev->physical_device->dev_id) == 6)
++      req.flags |= 1 << KGSL_CONTEXT_PRIORITY_SHIFT;
++
+    int ret = safe_ioctl(dev->physical_device->local_fd, IOCTL_KGSL_DRAWCTXT_CREATE, &req);
+    if (ret)
+       return ret;

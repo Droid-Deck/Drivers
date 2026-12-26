@@ -352,5 +352,13 @@
       "linux"
     ],
     "summary": "Shrink the memory of each shader and pipeline to what was written, instead of keeping about 4 KB of unused space for as long as it lives"
+  },
+  {
+    "file": "tu/0014-tu-kgsl-a6xx-uninterrupted-context.patch",
+    "targets": [
+      "android",
+      "linux"
+    ],
+    "summary": "Test only: A6XX contexts at the kernel's highest level, so other work never interrupts them"
   }
 ]
